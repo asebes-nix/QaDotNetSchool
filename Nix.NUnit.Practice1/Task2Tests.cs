@@ -20,10 +20,8 @@ public class Task2Tests
         var task2 = new Task2();
         var result = await task2.SendPostRequest(form, []);
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(result.form, Is.EqualTo(form).UsingPropertiesComparer());
-            Assert.That(result.headers["Content-Type"], Does.Contain("application/json"));
-        }
+        using var scope = Assert.EnterMultipleScope();
+        Assert.That(result.form, Is.EqualTo(form).UsingPropertiesComparer());
+        Assert.That(result.headers["Content-Type"], Does.Contain("application/json"));
     }
 }

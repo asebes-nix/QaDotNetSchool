@@ -13,41 +13,38 @@ public class Task3
         _client.AddDefaultHeader("User-Agent", "Learning Automation");
     }
 
-    public async Task<List<Country>> GetAllCountries()
+    public async Task<List<Country>> GetCountries()
     {
         var request = new RestRequest("countries");
         return await _client.GetAsync<List<Country>>(request) ?? [];
     }
 
+    public async Task<List<Country>> GetCountriesByLanguage(string lang)
+    {
+        var request = new RestRequest($"lang/{lang}");
+        return await _client.GetAsync<List<Country>>(request) ?? [];
+    }
+
     public async Task<List<string>> GetAllLanguages()
     {
-        var countries = await GetAllCountries();
+        var countries = await GetCountries();
         return countries
             .SelectMany(c => c.Languages ?? [])
-            .Select(l => l.Iso639_1 ?? string.Empty)
-            .Where(c => !string.IsNullOrEmpty(c))
+            .Select(l => l.Iso639_2)
+            .OfType<string>()
             .Distinct()
             .ToList();
     }
 
     public async Task<Dictionary<string, long>> GetPopulationByLanguage()
     {
-        var countries = await GetAllCountries();
+        var languages = await GetAllLanguages();
         var result = new Dictionary<string, long>();
-
-        foreach (var country in countries)
+        foreach (var lang in languages)
         {
-            foreach (var lang in country.Languages ?? [])
-            {
-                var code = lang.Iso639_1;
-                if (string.IsNullOrEmpty(code)) continue;
-
-                if (!result.ContainsKey(code))
-                    result[code] = 0;
-                result[code] += country.Population;
-            }
+            var langCountries = await GetCountriesByLanguage(lang);
+            result[lang] = langCountries.Sum(c => c.Population);
         }
-
         return result;
     }
 }

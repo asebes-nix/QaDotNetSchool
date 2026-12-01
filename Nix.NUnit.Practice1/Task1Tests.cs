@@ -11,11 +11,9 @@ public class Task1Tests
 
         var result = Task1.CheckPaths(spec);
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(result, Is.Not.Null.And.Not.Empty);
-            Assert.That(result.Values, Is.All.Not.Empty);
-            Assert.That(result.Values, Has.None.Contains("200"));
-        }
+        using var scope = Assert.EnterMultipleScope();
+        Assert.That(result, Is.Not.Null.And.Not.Empty);
+        Assert.That(result.Values, Is.All.Not.Empty);
+        Assert.That(result.Values, Has.None.Contains("200"));
     }
 }

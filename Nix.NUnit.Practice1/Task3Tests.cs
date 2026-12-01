@@ -17,10 +17,8 @@ public class Task3Tests
         var task3 = new Task3();
         var result = await task3.GetPopulationByLanguage();
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(result, Is.Not.Empty);
-            Assert.That(result.Values, Is.All.GreaterThan(0));
-        }
+        using var scope = Assert.EnterMultipleScope();
+        Assert.That(result, Is.Not.Empty);
+        Assert.That(result.Values, Is.All.GreaterThan(0));
     }
 }
