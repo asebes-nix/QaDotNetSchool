@@ -2,29 +2,33 @@
 
 public class ShopPageLocators
 {
-    // Cart
-    private readonly string CartLinkXpath = "//header[@id='header']//a[@href='/view_cart']";
+    // Shop menu button by name
+    private string ShopMenuButtonByNameXpath(string name) => $"//header[@id='header']//a[normalize-space(.)='{name}']";
     private readonly string CartLinkCss = "#header a[href='/view_cart']";
 
-    // Dress category
-    private readonly string DressLinkXpath = "//div[@id='Women']//a[@href='/category_products/1']";
-    private readonly string DressLinkCss = "#Women a[href='/category_products/1']";
+    // Category link
+    private string CategoryLinkByGroupAndNameXpath(string group, string name) => $"//div[@class='panel panel-default' and .//a[normalize-space(.)='{group}']]//a[normalize-space(.)='{name}']";
+    private string CategoryLinkByGroupAndIndexCss(string group, int index) => $"#{group} ul li:nth-child({index}) a";
 
     // Mast & Harbour
-    private string BrandCountLocatorXpath(string brandName) => $"//a[contains(@href, '/brand_products/{brandName}')]/span[@class='pull-right']";
+    private string BrandCountLocatorXpath(string brandName) => $"//a[normalize-space(text()[last()])='{brandName}']/span[@class='pull-right']";
     private string BrandCountLocatorCss(string brandName) => $"a[href*='/brand_products/{brandName}'] span.pull-right";
 
-    // Add to cart - static (always visible, inside .productinfo, scoped to the main features_items grid to exclude the Recommended items carousel)
-    private string AddToCartStaticXpath(string productId) => $"//div[@class='features_items']//div[@class='productinfo text-center']//a[@data-product-id='{productId}']";
-    private string AddToCartStaticCss(string productId) => $".features_items .productinfo a[data-product-id='{productId}']";
+    // Product tile
+    private string ProductTileByNameXpath(string productName) => $"//div[@class='features_items']//div[@class='product-image-wrapper'][.//p[normalize-space(.)='{productName}']]";
+    private string ProductTileByIndexCss(int index) => $".features_items .col-sm-4:nth-of-type({index + 1})";
 
-    // Add to cart - overlay (visible only on hover, inside .product-overlay)
-    private string AddToCartOverlayXpath(string productId) => $"//div[@class='product-overlay']//a[@data-product-id='{productId}']";
-    private string AddToCartOverlayCss(string productId) => $".product-overlay a[data-product-id='{productId}']";
+    // Add to cart - static
+    private string AddToCartStaticXpath(string productName) => $"{ProductTileByNameXpath(productName)}//div[@class='productinfo text-center']//a[contains(@class,'add-to-cart')]";
+    private string AddToCartStaticCss(int index) => $"{ProductTileByIndexCss(index)} .productinfo a.add-to-cart";
 
-    // View Product (static, inside the .choose div)
-    private string ViewProductXpath(string productId) => $"//div[@class='choose']//a[@href='/product_details/{productId}']";
-    private string ViewProductCss(string productId) => $".choose a[href='/product_details/{productId}']";
+    // Add to cart - overlay
+    private string AddToCartOverlayXpath(string productName) => $"{ProductTileByNameXpath(productName)}//div[@class='product-overlay']//a[contains(@class,'add-to-cart')]";
+    private string AddToCartOverlayCss(int index) => $"{ProductTileByIndexCss(index)} .product-overlay a.add-to-cart";
+
+    // View Product
+    private string ViewProductXpath(string productName) => $"{ProductTileByNameXpath(productName)}//div[@class='choose']//a";
+    private string ViewProductCss(int index) => $"{ProductTileByIndexCss(index)} .choose a";
 
     // Subscription email input
     private readonly string SubscribeEmailXpath = "//input[@id='susbscribe_email']";
