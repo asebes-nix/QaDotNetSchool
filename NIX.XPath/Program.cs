@@ -3,7 +3,7 @@
 public class ShopPageLocators
 {
     // Shop menu button by name
-    private string ShopMenuButtonByNameXpath(string name) => $"//header[@id='header']//a[normalize-space(.)='{name}']";
+    private string ShopMenuButtonByNameXpath(string name) => $"//div[contains(@class, 'shop-menu')]//a[normalize-space(text())='{name}']";
     private readonly string CartLinkCss = "#header a[href='/view_cart']";
 
     // Category link
@@ -11,7 +11,7 @@ public class ShopPageLocators
     private string CategoryLinkByGroupAndIndexCss(string group, int index) => $"#{group} ul li:nth-child({index}) a";
 
     // Mast & Harbour
-    private string BrandCountLocatorXpath(string brandName) => $"//a[normalize-space(text()[last()])='{brandName}']/span[@class='pull-right']";
+    private string BrandCountLocatorXpath(string brandName) => $"//div[@class='brands-name']//a[normalize-space(text()[last()])='{brandName}']/span[@class='pull-right']";
     private string BrandCountLocatorCss(string brandName) => $"a[href*='/brand_products/{brandName}'] span.pull-right";
 
     // Product tile
@@ -19,11 +19,11 @@ public class ShopPageLocators
     private string ProductTileByIndexCss(int index) => $".features_items .col-sm-4:nth-of-type({index + 1})";
 
     // Add to cart - static
-    private string AddToCartStaticXpath(string productName) => $"{ProductTileByNameXpath(productName)}//div[@class='productinfo text-center']//a[contains(@class,'add-to-cart')]";
+    private string AddToCartStaticXpath(string productName) => $"{ProductTileByNameXpath(productName)}//div[contains(@class, 'productinfo')]//a[normalize-space(text())='Add to cart']";
     private string AddToCartStaticCss(int index) => $"{ProductTileByIndexCss(index)} .productinfo a.add-to-cart";
 
     // Add to cart - overlay
-    private string AddToCartOverlayXpath(string productName) => $"{ProductTileByNameXpath(productName)}//div[@class='product-overlay']//a[contains(@class,'add-to-cart')]";
+    private string AddToCartOverlayXpath(string productName) => $"{ProductTileByNameXpath(productName)}//div[@class='product-overlay']//a[normalize-space(text())='Add to cart']";
     private string AddToCartOverlayCss(int index) => $"{ProductTileByIndexCss(index)} .product-overlay a.add-to-cart";
 
     // View Product
