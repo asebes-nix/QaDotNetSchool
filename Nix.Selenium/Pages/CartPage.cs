@@ -1,60 +1,56 @@
 ﻿using Nix.Selenium.Helpers;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
+using System.Globalization;
 
 namespace Nix.Selenium.Pages;
 
-internal class CartPage(IWebDriver webDriver)
+internal class CartPage(IWebDriver webDriver) : BasePage(webDriver)
 {
-    private IReadOnlyCollection<IWebElement> ProductNames => webDriver.FindElements(By.CssSelector("[data-test='inventory-item-name']"));
+    private static By CheckoutButton => By.XPath("//button[normalize-space(text())='Checkout']");
+    private static By ContinueShoppingButton => By.XPath("//button[normalize-space(text())='Continue Shopping']");
+    private static By CartBadge => By.CssSelector("[data-test='shopping-cart-badge']");
+
+    private static By CartItem(string productName) => By.XPath(CartItemXPath(productName));
+    private static By ProductPrice(string productName) => By.XPath($"{CartItemXPath(productName)}//div[@class='inventory_item_price']");
+    private static By RemoveButton(string productName) => By.XPath($"{CartItemXPath(productName)}//button[normalize-space(text())='Remove']");
+
+    private static string CartItemXPath(string productName) => $"//div[@class='cart_item'][.//div[normalize-space(text())='{productName}']]";
 
     public bool IsProductListed(string productName)
     {
-        return ProductNames.Any(element => element.Text == productName);
+        return IsDisplayed(CartItem(productName));
+    }
+
+    public bool IsProductNotListed(string productName)
+    {
+        return IsHidden(CartItem(productName));
     }
 
     public decimal GetProductPrice(string productName)
     {
-        var names = ProductNames.Select(element => element.Text).ToList();
-        var prices = webDriver.FindElements(By.CssSelector("[data-test='inventory-item-price']"))
-            .Select(element => decimal.Parse(element.Text.Replace("$", "")))
-            .ToList();
-        int index = names.IndexOf(productName);
-        return prices[index];
+        return GetText(ProductPrice(productName)).ToPrice();
     }
-
-    private IWebElement CheckoutButton => webDriver.FindElement(By.Id("checkout"));
 
     public CheckoutStepOnePage ClickCheckout()
     {
-        CheckoutButton.Click();
-        return new CheckoutStepOnePage(webDriver);
-    }
-
-    private IWebElement RemoveButton(string productName)
-    {
-        return webDriver.FindElement(By.Id($"remove-{ProductSlug.From(productName)}"));
+        Click(CheckoutButton);
+        return new CheckoutStepOnePage(Driver);
     }
 
     public CartPage RemoveProduct(string productName)
     {
-        RemoveButton(productName).Click();
+        Click(RemoveButton(productName));
         return this;
     }
 
     public int GetCartItemCount()
     {
-        var badges = webDriver.FindElements(By.ClassName("shopping_cart_badge"));
-        return badges.Count == 0 ? 0 : int.Parse(badges[0].Text);
+        return IsDisplayed(CartBadge, ShortTimeout) ? int.Parse(GetText(CartBadge), CultureInfo.InvariantCulture) : 0;
     }
-
-    private IWebElement ContinueShoppingButton => webDriver.FindElement(By.Id("continue-shopping"));
 
     public InventoryPage ClickContinueShopping()
     {
-        ContinueShoppingButton.Click();
-        new WebDriverWait(webDriver, TimeSpan.FromSeconds(5))
-            .Until(driver => driver.FindElement(By.ClassName("inventory_container")).Displayed);
-        return new InventoryPage(webDriver);
+        Click(ContinueShoppingButton);
+        return new InventoryPage(Driver);
     }
 }

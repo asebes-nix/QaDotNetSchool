@@ -2,37 +2,34 @@
 
 namespace Nix.Selenium.Pages;
 
-internal class CheckoutStepOnePage(IWebDriver webDriver)
+internal class CheckoutStepOnePage(IWebDriver webDriver) : BasePage(webDriver)
 {
-    private IWebElement FirstNameInput => webDriver.FindElement(By.Id("first-name"));
+    private static By FirstNameInput => By.XPath("//input[@placeholder='First Name']");
+    private static By LastNameInput => By.XPath("//input[@placeholder='Last Name']");
+    private static By PostalCodeInput => By.XPath("//input[@placeholder='Zip/Postal Code']");
+    private static By ContinueButton => By.XPath("//input[@value='Continue']");
 
     public CheckoutStepOnePage EnterFirstName(string firstName)
     {
-        FirstNameInput.SendKeys(firstName);
+        EnterText(FirstNameInput, firstName);
         return this;
     }
-
-    private IWebElement LastNameInput => webDriver.FindElement(By.Id("last-name"));
 
     public CheckoutStepOnePage EnterLastName(string lastName)
     {
-        LastNameInput.SendKeys(lastName);
+        EnterText(LastNameInput, lastName);
         return this;
     }
-
-    private IWebElement PostalCodeInput => webDriver.FindElement(By.Id("postal-code"));
 
     public CheckoutStepOnePage EnterPostalCode(string postalCode)
     {
-        PostalCodeInput.SendKeys(postalCode);
+        EnterText(PostalCodeInput, postalCode);
         return this;
     }
 
-    private IWebElement ContinueButton => webDriver.FindElement(By.Id("continue"));
-
     public CheckoutStepTwoPage ClickContinue()
     {
-        ContinueButton.Click();
-        return new CheckoutStepTwoPage(webDriver);
+        Click(ContinueButton);
+        return new CheckoutStepTwoPage(Driver);
     }
 }

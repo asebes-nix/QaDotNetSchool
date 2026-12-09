@@ -2,12 +2,12 @@
 
 namespace Nix.Selenium.Pages;
 
-internal class CheckoutCompletePage(IWebDriver webDriver)
+internal class CheckoutCompletePage(IWebDriver webDriver) : BasePage(webDriver)
 {
-    private IWebElement PonyExpressImage => webDriver.FindElement(By.CssSelector("img[alt='Pony Express']"));
+    private static By PonyExpressImage => By.XPath("//img[@alt='Pony Express']");
 
     public bool IsPonyExpressImageDisplayed()
     {
-        return PonyExpressImage.Displayed;
+        return IsDisplayed(PonyExpressImage);
     }
 }

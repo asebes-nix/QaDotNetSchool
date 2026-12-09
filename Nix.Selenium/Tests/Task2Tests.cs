@@ -23,15 +23,16 @@ internal class Task2Tests
         _inventoryPage = new InventoryPage(_driver);
     }
 
-    [Test]
-    public void StandardUser_CanSortProductsByPriceLowToHigh()
+    [TestCase("Price (low to high)", false)]
+    [TestCase("Price (high to low)", true)]
+    public void StandardUser_CanSortProductsByPrice(string sortOption, bool descending)
     {
-        Assert.That(_inventoryPage.IsInventoryContainerDisplayed(), Is.True, "Expected to land on the inventory page after login");
+        Assert.That(_inventoryPage.IsInventoryPageDisplayed(), Is.True, "Expected to land on the inventory page after login");
 
-        _inventoryPage.SortByLowToHigh();
+        _inventoryPage.SortBy(sortOption);
 
         var prices = _inventoryPage.GetDisplayedPrices();
-        Assert.That(prices, Is.Ordered.Ascending, "Expected prices to be sorted from low to high");
+        Assert.That(prices, descending ? Is.Ordered.Descending : Is.Ordered.Ascending, $"Expected prices to be sorted by '{sortOption}'");
     }
 
     [Test]
@@ -89,7 +90,7 @@ internal class Task2Tests
 
         Assert.Multiple((Action)(() =>
         {
-            Assert.That(cartPage.IsProductListed(firstProduct), Is.False, "Expected the removed product to disappear from the cart");
+            Assert.That(cartPage.IsProductNotListed(firstProduct), Is.True, "Expected the removed product to disappear from the cart");
             Assert.That(cartPage.GetCartItemCount(), Is.EqualTo(0), "Expected the cart badge to disappear");
         }));
 
@@ -124,7 +125,6 @@ internal class Task2Tests
     [TearDown]
     public void TearDown()
     {
-        _driver.Quit();
         _driver.Dispose();
     }
 }

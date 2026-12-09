@@ -34,7 +34,6 @@ internal class Task1Tests
     [TearDown]
     public void TearDown()
     {
-        _driver.Quit();
         _driver.Dispose();
     }
 }

@@ -46,7 +46,6 @@ internal class Task3Tests
         }
         finally
         {
-            _driver.Quit();
             _driver.Dispose();
         }
     }

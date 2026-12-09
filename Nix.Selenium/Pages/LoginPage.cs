@@ -2,51 +2,46 @@
 
 namespace Nix.Selenium.Pages;
 
-internal class LoginPage(IWebDriver webDriver)
+internal class LoginPage(IWebDriver webDriver) : BasePage(webDriver)
 {
-    private IWebElement UsernameInput => webDriver.FindElement(By.Id("user-name"));
+    private static By LoginLogo => By.XPath("//div[normalize-space(text())='Swag Labs']");
+    private static By UsernameInput => By.XPath("//input[@placeholder='Username']");
+    private static By PasswordInput => By.XPath("//input[@placeholder='Password']");
+    private static By LoginButton => By.XPath("//input[@value='Login']");
+    private static By ErrorMessage => By.CssSelector("[data-test='error']");
+    private static By ErrorCloseButton => By.CssSelector("[data-test='error-button']");
 
     public LoginPage EnterUsername(string username)
     {
-        UsernameInput.SendKeys(username);
+        EnterText(UsernameInput, username);
         return this;
     }
-
-    private IWebElement PasswordInput => webDriver.FindElement(By.Id("password"));
 
     public LoginPage EnterPassword(string password)
     {
-        PasswordInput.SendKeys(password);
+        EnterText(PasswordInput, password);
         return this;
     }
-
-    private IWebElement LoginButton => webDriver.FindElement(By.Id("login-button"));
 
     public LoginPage ClickLoginButton()
     {
-        LoginButton.Click();
+        Click(LoginButton);
         return this;
     }
 
-    private IWebElement LoginLogo => webDriver.FindElement(By.ClassName("login_logo"));
-
     public bool IsLoginLogoDisplayed()
     {
-        return LoginLogo.Displayed;
+        return IsDisplayed(LoginLogo);
     }
-
-    private IWebElement ErrorMessage => webDriver.FindElement(By.CssSelector("[data-test='error']"));
 
     public string GetErrorMessage()
     {
-        return ErrorMessage.Text;
+        return GetText(ErrorMessage);
     }
-
-    private IWebElement ErrorCloseButton => webDriver.FindElement(By.CssSelector("[data-test='error-button']"));
 
     public LoginPage CloseErrorMessage()
     {
-        ErrorCloseButton.Click();
+        Click(ErrorCloseButton);
         return this;
     }
 }

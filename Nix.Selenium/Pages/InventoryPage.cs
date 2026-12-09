@@ -1,88 +1,70 @@
 ﻿using Nix.Selenium.Helpers;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
+using System.Globalization;
 
 namespace Nix.Selenium.Pages;
 
-internal class InventoryPage(IWebDriver webDriver)
+internal class InventoryPage(IWebDriver webDriver) : BasePage(webDriver)
 {
-    private IWebElement InventoryContainer => webDriver.FindElement(By.ClassName("inventory_container"));
+    private static By PageTitle => By.XPath("//span[normalize-space(text())='Products']");
+    private static By SortSelect => By.XPath("//select[@aria-label='Sort products']");
+    private static By ProductPrices => By.XPath("//div[@class='inventory_item_price']");
+    private static By CartLink => By.CssSelector("[data-test='shopping-cart-link']");
+    private static By CartBadge => By.CssSelector("[data-test='shopping-cart-badge']");
 
-    public bool IsInventoryContainerDisplayed()
-    {
-        return InventoryContainer.Displayed;
-    }
+    private static By AddToCartButton(string productName) => By.XPath($"{ProductTileXPath(productName)}//button[normalize-space(text())='Add to cart']");
+    private static By RemoveButton(string productName) => By.XPath($"{ProductTileXPath(productName)}//button[normalize-space(text())='Remove']");
+    private static By ProductPrice(string productName) => By.XPath($"{ProductTileXPath(productName)}//div[@class='inventory_item_price']");
 
-    private IWebElement AddToCartButton(string productName)
+    private static string ProductTileXPath(string productName) => $"//div[@class='inventory_item'][.//div[normalize-space(text())='{productName}']]";
+
+    public bool IsInventoryPageDisplayed()
     {
-        string slug = ProductSlug.From(productName);
-        return webDriver.FindElement(By.Id($"add-to-cart-{slug}"));
+        return IsDisplayed(PageTitle);
     }
 
     public InventoryPage AddProductToCart(string productName)
     {
-        AddToCartButton(productName).Click();
+        Click(AddToCartButton(productName));
         return this;
-    }
-
-    private IWebElement RemoveButton(string productName)
-    {
-        string slug = ProductSlug.From(productName);
-        return webDriver.FindElement(By.Id($"remove-{slug}"));
     }
 
     public InventoryPage RemoveProductFromCart(string productName)
     {
-        RemoveButton(productName).Click();
+        Click(RemoveButton(productName));
         return this;
     }
 
     public bool IsProductInCart(string productName)
     {
-        string slug = ProductSlug.From(productName);
-        return webDriver.FindElements(By.Id($"remove-{slug}")).Count > 0;
+        return IsDisplayed(RemoveButton(productName), ShortTimeout) && IsHidden(AddToCartButton(productName));
     }
 
-    private SelectElement SortSelect => new(webDriver.FindElement(By.ClassName("product_sort_container")));
-
-    public InventoryPage SortByLowToHigh()
+    public InventoryPage SortBy(string optionText)
     {
-        SortSelect.SelectByValue("lohi");
+        new SelectElement(WaitForVisible(SortSelect)).SelectByText(optionText);
         return this;
     }
 
-    private IReadOnlyCollection<IWebElement> ProductPrices => webDriver.FindElements(By.CssSelector("[data-test='inventory-item-price']"));
-
     public List<decimal> GetDisplayedPrices()
     {
-        return [.. ProductPrices
-            .Select(element => element.Text.Replace("$", ""))
-            .Select(decimal.Parse)];
+        return [.. GetTexts(ProductPrices).Select(text => text.ToPrice())];
+    }
+
+    public decimal GetProductPrice(string productName)
+    {
+        return GetText(ProductPrice(productName)).ToPrice();
     }
 
     public int GetCartItemCount()
     {
-        var badges = webDriver.FindElements(By.ClassName("shopping_cart_badge"));
-        return badges.Count == 0 ? 0 : int.Parse(badges[0].Text);
+        return IsDisplayed(CartBadge, ShortTimeout) ? int.Parse(GetText(CartBadge), CultureInfo.InvariantCulture) : 0;
     }
-
-    private IReadOnlyCollection<IWebElement> ProductNames => webDriver.FindElements(By.CssSelector("[data-test='inventory-item-name']"));
-
-    public decimal GetProductPrice(string productName)
-    {
-        var names = ProductNames.Select(element => element.Text).ToList();
-        var prices = GetDisplayedPrices();
-        int index = names.IndexOf(productName);
-        return prices[index];
-    }
-
-    private IWebElement CartLink => webDriver.FindElement(By.ClassName("shopping_cart_link"));
 
     public CartPage GoToCart()
     {
-        CartLink.Click();
-        new WebDriverWait(webDriver, TimeSpan.FromSeconds(5))
-            .Until(driver => driver.FindElement(By.Id("cart_contents_container")).Displayed);
-        return new CartPage(webDriver);
+        Click(CartLink);
+        return new CartPage(Driver);
     }
 }

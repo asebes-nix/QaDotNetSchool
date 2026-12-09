@@ -1,26 +1,21 @@
-﻿using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
+﻿using Nix.Selenium.Helpers;
+using OpenQA.Selenium;
 
 namespace Nix.Selenium.Pages;
 
-internal class CheckoutStepTwoPage(IWebDriver webDriver)
+internal class CheckoutStepTwoPage(IWebDriver webDriver) : BasePage(webDriver)
 {
-    private IWebElement ItemTotalLabel => webDriver.FindElement(By.ClassName("summary_subtotal_label"));
+    private static By ItemTotalLabel => By.XPath("//div[starts-with(normalize-space(text()),'Item total')]");
+    private static By FinishButton => By.XPath("//button[normalize-space(text())='Finish']");
 
     public decimal GetItemTotal()
     {
-        string text = ItemTotalLabel.Text;
-        string numberPart = text.Replace("Item total: $", "");
-        return decimal.Parse(numberPart);
+        return GetText(ItemTotalLabel).ToPrice();
     }
-
-    private IWebElement FinishButton => webDriver.FindElement(By.Id("finish"));
 
     public CheckoutCompletePage ClickFinish()
     {
-        FinishButton.Click();
-        new WebDriverWait(webDriver, TimeSpan.FromSeconds(5))
-            .Until(driver => driver.FindElement(By.CssSelector("img[alt='Pony Express']")).Displayed);
-        return new CheckoutCompletePage(webDriver);
+        Click(FinishButton);
+        return new CheckoutCompletePage(Driver);
     }
 }
