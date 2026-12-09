@@ -21,17 +21,7 @@ using (var db = new BloggingContext())
     db.SaveChanges();
 }
 
-PrintBlog("Data after adding:");
-
-using (var db = new BloggingContext())
-{
-    var post = db.Posts.Find(1);
-
-    if (post is not null)
-    {
-        Console.WriteLine($"\nPost found by id: {post.PostId}. {post.Title}");
-    }
-}
+PrintBlogs("Data after adding:");
 
 using (var db = new BloggingContext())
 {
@@ -53,21 +43,16 @@ using (var db = new BloggingContext())
     db.SaveChanges();
 }
 
-PrintBlog("\nData after editing and deleting:");
+PrintBlogs("\nData after editing and deleting:");
 
-static void PrintBlog(string header)
+static void PrintBlogs(string header)
 {
     using var db = new BloggingContext();
 
-    var blog = db.Blogs
-        .Include(b => b.Posts)
-        .First();
-
     Console.WriteLine(header);
-    Console.WriteLine($"Blog: {blog.Url}");
 
-    foreach (var post in blog.Posts.OrderBy(p => p.PostId))
+    foreach (var blog in db.Blogs.Include(b => b.Posts))
     {
-        Console.WriteLine($"{post.PostId}. {post.Title} - {post.Content}");
+        Console.WriteLine(blog);
     }
 }
