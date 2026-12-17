@@ -28,7 +28,7 @@ internal class Task3Tests
     [TestCase("Sauce Labs Bike Light")]
     public void ProductPriceInCart_MatchesInventoryPrice(string productName)
     {
-        decimal expectedPrice = _inventoryPage.GetProductPrice(productName);
+        double expectedPrice = _inventoryPage.GetProductPrice(productName);
 
         var cartPage = _inventoryPage
             .AddProductToCart(productName)

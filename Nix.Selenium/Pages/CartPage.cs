@@ -26,7 +26,7 @@ internal class CartPage(IWebDriver webDriver) : BasePage(webDriver)
         return IsHidden(CartItem(productName));
     }
 
-    public decimal GetProductPrice(string productName)
+    public double GetProductPrice(string productName)
     {
         return GetText(ProductPrice(productName)).ToPrice();
     }

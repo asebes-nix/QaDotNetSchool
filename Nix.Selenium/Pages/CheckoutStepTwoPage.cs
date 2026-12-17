@@ -8,9 +8,9 @@ internal class CheckoutStepTwoPage(IWebDriver webDriver) : BasePage(webDriver)
     private static By ItemTotalLabel => By.XPath("//div[starts-with(normalize-space(text()),'Item total')]");
     private static By FinishButton => By.XPath("//button[normalize-space(text())='Finish']");
 
-    public decimal GetItemTotal()
+    public double GetItemTotal()
     {
-        return GetText(ItemTotalLabel).ToPrice();
+        return GetText(ItemTotalLabel).Replace("Item total:", "").ToPrice();
     }
 
     public CheckoutCompletePage ClickFinish()

@@ -47,12 +47,12 @@ internal class InventoryPage(IWebDriver webDriver) : BasePage(webDriver)
         return this;
     }
 
-    public List<decimal> GetDisplayedPrices()
+    public List<double> GetDisplayedPrices()
     {
         return [.. GetTexts(ProductPrices).Select(text => text.ToPrice())];
     }
 
-    public decimal GetProductPrice(string productName)
+    public double GetProductPrice(string productName)
     {
         return GetText(ProductPrice(productName)).ToPrice();
     }

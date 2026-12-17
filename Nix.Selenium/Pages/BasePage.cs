@@ -67,11 +67,11 @@ internal abstract class BasePage(IWebDriver webDriver)
     }
 
     // Returns as soon as the element is absent from the DOM or not visible.
-    protected bool IsHidden(By locator)
+    protected bool IsHidden(By locator, TimeSpan? timeout = null)
     {
         try
         {
-            return CreateWait().Until(driver => driver.FindElements(locator).All(element => !element.Displayed));
+            return CreateWait(timeout).Until(driver => driver.FindElements(locator).All(element => !element.Displayed));
         }
         catch (WebDriverTimeoutException)
         {

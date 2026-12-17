@@ -68,7 +68,7 @@ internal class Task2Tests
     public void CartPage_ShowsCorrectlyAddedProductData()
     {
         const string product = "Sauce Labs Backpack";
-        decimal expectedPrice = _inventoryPage.GetProductPrice(product);
+        double expectedPrice = _inventoryPage.GetProductPrice(product);
 
         var cartPage = _inventoryPage.AddProductToCart(product).GoToCart();
 
@@ -104,7 +104,7 @@ internal class Task2Tests
     public void CompletingCheckout_ShowsCorrectItemTotalAndThankYouPage()
     {
         const string product = "Sauce Labs Backpack";
-        decimal expectedPrice = _inventoryPage.GetProductPrice(product);
+        double expectedPrice = _inventoryPage.GetProductPrice(product);
 
         var checkoutStepTwo = _inventoryPage
             .AddProductToCart(product)
