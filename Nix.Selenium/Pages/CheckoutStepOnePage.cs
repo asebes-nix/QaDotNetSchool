@@ -27,9 +27,8 @@ internal class CheckoutStepOnePage(IWebDriver webDriver) : BasePage(webDriver)
         return this;
     }
 
-    public CheckoutStepTwoPage ClickContinue()
+    public void ClickContinue()
     {
         Click(ContinueButton);
-        return new CheckoutStepTwoPage(Driver);
     }
 }

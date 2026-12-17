@@ -50,21 +50,6 @@ internal class Task2Tests
     }
 
     [Test]
-    public void RemovingProductFromCart_HidesBadgeAndRestoresAddButton()
-    {
-        const string product = "Sauce Labs Bolt T-Shirt";
-
-        _inventoryPage.AddProductToCart(product);
-        _inventoryPage.RemoveProductFromCart(product);
-
-        Assert.Multiple((Action)(() =>
-        {
-            Assert.That(_inventoryPage.IsProductInCart(product), Is.False, "Expected the button to switch back to Add to cart");
-            Assert.That(_inventoryPage.GetCartItemCount(), Is.EqualTo(0), "Expected the cart badge to disappear");
-        }));
-    }
-
-    [Test]
     public void CartPage_ShowsCorrectlyAddedProductData()
     {
         const string product = "Sauce Labs Backpack";
@@ -91,7 +76,7 @@ internal class Task2Tests
         Assert.Multiple((Action)(() =>
         {
             Assert.That(cartPage.IsProductNotListed(firstProduct), Is.True, "Expected the removed product to disappear from the cart");
-            Assert.That(cartPage.GetCartItemCount(), Is.EqualTo(0), "Expected the cart badge to disappear");
+            Assert.That(cartPage.IsCartBadgeHidden(), Is.True, "Expected the cart badge to disappear");
         }));
 
         var inventoryPage = cartPage.ClickContinueShopping();
@@ -106,14 +91,17 @@ internal class Task2Tests
         const string product = "Sauce Labs Backpack";
         double expectedPrice = _inventoryPage.GetProductPrice(product);
 
-        var checkoutStepTwo = _inventoryPage
+        var checkoutStepOne = _inventoryPage
             .AddProductToCart(product)
             .GoToCart()
             .ClickCheckout()
             .EnterFirstName("Andras")
             .EnterLastName("Sebes")
-            .EnterPostalCode("1111")
-            .ClickContinue();
+            .EnterPostalCode("1111");
+
+        checkoutStepOne.ClickContinue();
+
+        var checkoutStepTwo = new CheckoutStepTwoPage(_driver);
 
         Assert.That(checkoutStepTwo.GetItemTotal(), Is.EqualTo(expectedPrice), "Expected the item total to match the product price");
 

@@ -16,8 +16,8 @@ internal abstract class BasePage(IWebDriver webDriver)
     {
         CreateWait().Until(driver =>
         {
-            var element = driver.FindElement(locator);
-            if (!element.Displayed || !element.Enabled)
+            var element = FindInteractable(driver, locator);
+            if (element is null)
             {
                 return false;
             }
@@ -29,18 +29,14 @@ internal abstract class BasePage(IWebDriver webDriver)
 
     protected void EnterText(By locator, string text)
     {
-        var element = WaitForVisible(locator);
+        var element = WaitForInteractable(locator);
         element.Clear();
         element.SendKeys(text);
     }
 
     protected string GetText(By locator)
     {
-        return CreateWait().Until(driver =>
-        {
-            var element = driver.FindElement(locator);
-            return element.Displayed ? element.Text : null;
-        })!;
+        return WaitForVisible(locator).Text;
     }
 
     protected List<string> GetTexts(By locator)
@@ -86,6 +82,17 @@ internal abstract class BasePage(IWebDriver webDriver)
             var element = driver.FindElement(locator);
             return element.Displayed ? element : null;
         })!;
+    }
+
+    protected IWebElement WaitForInteractable(By locator, TimeSpan? timeout = null)
+    {
+        return CreateWait(timeout).Until(driver => FindInteractable(driver, locator))!;
+    }
+
+    private static IWebElement? FindInteractable(IWebDriver driver, By locator)
+    {
+        var element = driver.FindElement(locator);
+        return element.Displayed && element.Enabled ? element : null;
     }
 
     private WebDriverWait CreateWait(TimeSpan? timeout = null)

@@ -1,6 +1,5 @@
 ﻿using Nix.Selenium.Helpers;
 using OpenQA.Selenium;
-using System.Globalization;
 
 namespace Nix.Selenium.Pages;
 
@@ -43,9 +42,9 @@ internal class CartPage(IWebDriver webDriver) : BasePage(webDriver)
         return this;
     }
 
-    public int GetCartItemCount()
+    public bool IsCartBadgeHidden()
     {
-        return IsDisplayed(CartBadge, ShortTimeout) ? int.Parse(GetText(CartBadge), CultureInfo.InvariantCulture) : 0;
+        return IsHidden(CartBadge);
     }
 
     public InventoryPage ClickContinueShopping()
