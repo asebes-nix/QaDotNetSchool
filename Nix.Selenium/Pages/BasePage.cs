@@ -97,8 +97,7 @@ internal abstract class BasePage(IWebDriver webDriver)
 
     private WebDriverWait CreateWait(TimeSpan? timeout = null)
     {
-        var wait = new WebDriverWait(Driver, timeout ?? DefaultTimeout);
-        wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException), typeof(ElementClickInterceptedException));
-        return wait;
+        return new WebDriverWait(Driver, timeout ?? DefaultTimeout);
     }
+
 }
