@@ -1,4 +1,5 @@
-﻿using OpenQA.Selenium;
+﻿using Nix.Selenium.Helpers;
+using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 
 namespace Nix.Selenium.Pages;
@@ -14,17 +15,7 @@ internal abstract class BasePage(IWebDriver webDriver)
 
     protected void Click(By locator)
     {
-        CreateWait().Until(driver =>
-        {
-            var element = FindInteractable(driver, locator);
-            if (element is null)
-            {
-                return false;
-            }
-
-            element.Click();
-            return true;
-        });
+        WaitForInteractable(locator).Click();
     }
 
     protected void EnterText(By locator, string text)
@@ -86,18 +77,11 @@ internal abstract class BasePage(IWebDriver webDriver)
 
     protected IWebElement WaitForInteractable(By locator, TimeSpan? timeout = null)
     {
-        return CreateWait(timeout).Until(driver => FindInteractable(driver, locator))!;
-    }
-
-    private static IWebElement? FindInteractable(IWebDriver driver, By locator)
-    {
-        var element = driver.FindElement(locator);
-        return element.Displayed && element.Enabled ? element : null;
+        return CreateWait(timeout).Until(driver => driver.FindInteractable(locator))!;
     }
 
     private WebDriverWait CreateWait(TimeSpan? timeout = null)
     {
         return new WebDriverWait(Driver, timeout ?? DefaultTimeout);
     }
-
 }
